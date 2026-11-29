@@ -12,7 +12,7 @@ Critique by Claude of `dashboard/page1.png` and `dashboard/page2.png` (2026-11-2
 | 4 | Page 2 KPI values are also unformatted (Ending AUM 9,647,598,426.64; Avg AUM per Client 39,539,337.81; AUM-Weighted Alpha 0.01). Use the same short format as page 1. | Adapt | Page 1 now uses short numbers, but I kept full numbers on page 2 because it is the detail page, where someone drilling into a tier wants exact values. |
 | 5 | Keep the colors: grey for Market Change and one blue accent for Net Flows works well, because the blue draws the eye to the small new-money piece, which is the story. Bars start at zero and are sorted. | Accept (no change needed) | Matches the Week 11 checklist: one accent color for the part of the story that matters, bars from zero, sorted largest to smallest. |
 
-**One claim Claude made that was wrong:** None found. I checked each value and observation in the table against page1.png and page2.png, and they were all accurate.
+**One claim Claude made that was wrong:** In a follow-up, I gave Claude the original page2.png and asked: "What is the UHNW AUM-weighted alpha for 2024, as a percent?" Claude answered about 1%, reading the 0.01 shown in the KPI table. I checked it against `reports/kpi_reconciliation.csv` (AUM-Weighted Alpha / 2024 UHNW = 0.014097), which is 1.41%. The screenshot rounded the value to two decimals, so Claude's answer was 0.41 percentage points too low. Claude's row 4 suggestion also missed this: it called 0.01 "unformatted" but did not say alpha needed a percent format. I fixed it by formatting the measure as a percent, and page 2 now shows 1.41%.
 
 ## Before and after (accepted change: KPI number formatting on page 1)
 

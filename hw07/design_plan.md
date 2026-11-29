@@ -62,8 +62,8 @@ Every region grew 19–21%, so the region differences come from size, not speed.
 | ID | Visual | Fields / measures | Question it answers |
 |---|---|---|---|
 | L | KPI table title | `[Page2 Subtitle]` (fx) | Which segment and year am I looking at? |
-| M–Q | KPI row (one-row table) | `[Ending AUM]`, `[Ending Clients]`, `[Avg AUM per Client]`, `[Fee Yield (bps)]`, `[AUM-Weighted Alpha]`, `[Alpha Signal]` | How big, how many clients, how profitable, how well invested? |
-| R | Line chart | X `dim_date` date hierarchy (monthly), Y `[Ending AUM]` | Is this segment's AUM trending up during the year? |
+| M–Q | KPI row (one-row table) | `[Ending AUM]`, `[Ending Clients]`, `[Avg AUM per Client]`, `[Fee Yield (bps)]`, `[AUM-Weighted Alpha]` (shown as %), `[Alpha Signal]` | How big, how many clients, how profitable, how well invested? |
+| R | Line chart | X `dim_date` date hierarchy (monthly), Y `[Ending AUM]`; title = `[Trend Insight Title]` (fx) | Is this segment's AUM trending up during the year? |
 | S | Table | `dim_client[first_name]`, `dim_client[last_name]`, `[Ending AUM]` (data bars), `[Net Flows]`; Top N = 10 by `[Ending AUM]` | Who are the biggest clients in this segment? |
 | — | Drill-through field | `dim_client[client_tier]`, Keep all filters = On | — |
 
