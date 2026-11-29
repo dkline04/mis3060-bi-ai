@@ -1,0 +1,189 @@
+// =====================================================================
+// HW7 DAX measures (DRAFT)
+// ---------------------------------------------------------------------
+// Copy each block into Power BI: Modeling > New measure (or New table).
+// Table and column names match your model (checked against the HW6
+// model metadata): dim_date[year], dim_client[client_tier],
+// dim_advisor[region]. Put every measure in the _Measures table.
+// The ICE 12 measures (Ending AUM, Ending AUM LY, AUM YoY %, Ending
+// Clients, Avg AUM per Client, Fee Yield (bps), Organic Growth Rate,
+// AUM-Weighted Alpha, Alpha Signal, Top 10 Client Share, Total Fees,
+// Net Flows) are assumed to already exist from ICE 12.
+// =====================================================================
+
+
+// ---------------------------------------------------------------------
+// 1. REQUIRED NEW MEASURE (from the brief, unchanged)
+// ---------------------------------------------------------------------
+Market Change =
+( [Ending AUM] - [Ending AUM LY] ) - [Net Flows]
+
+
+// ---------------------------------------------------------------------
+// 2. HELPER MEASURES (used by titles, alt text and the waterfall)
+// ---------------------------------------------------------------------
+AUM Change =
+[Ending AUM] - [Ending AUM LY]
+
+Flows Share of Growth =
+DIVIDE ( [Net Flows], [AUM Change] )
+
+Market Share of Growth =
+DIVIDE ( [Market Change], [AUM Change] )
+
+Selected Year =
+SELECTEDVALUE ( dim_date[year], "All years" )
+
+
+// ---------------------------------------------------------------------
+// 3. WATERFALL SUPPORT (firm-level bridge: Net Flows + Market Change)
+//    Modeling > New table. Do NOT relate this table to anything.
+// ---------------------------------------------------------------------
+Growth Bridge =
+DATATABLE (
+    "Step", STRING,
+    "Sort", INTEGER,
+    { { "Net Flows", 1 }, { "Market Change", 2 } }
+)
+// After creating it: select Growth Bridge[Step] > Column tools >
+// Sort by column > Sort.
+
+Bridge Value =
+SWITCH (
+    SELECTEDVALUE ( 'Growth Bridge'[Step] ),
+    "Net Flows",     [Net Flows],
+    "Market Change", [Market Change]
+)
+// Waterfall: Category = Growth Bridge[Step], Y-axis = [Bridge Value].
+// The waterfall's "Total" bar then equals AUM Change.
+
+
+// ---------------------------------------------------------------------
+// 4. FORMATTING MEASURES (pick one to document in design_plan.md #6)
+// ---------------------------------------------------------------------
+
+// 4a. Dynamic insight title for Page 1
+//     Use: Title > fx > Field value > Page1 Insight Title
+Page1 Insight Title =
+VAR _chg   = [AUM Change]
+VAR _share = [Flows Share of Growth]
+VAR _yr    = [Selected Year]
+RETURN
+    IF (
+        ISBLANK ( _chg ),
+        "Select a year to see where growth came from",
+        _yr & " AUM " & IF ( _chg >= 0, "grew ", "fell " )
+            & FORMAT ( ABS ( _chg ) / 1e6, "$#,0.0" ) & "M: "
+            & FORMAT ( _share, "0%" ) & " from net new money, "
+            & FORMAT ( 1 - _share, "0%" ) & " from markets"
+    )
+
+// 4b. One-accent bar color: highlight the tier/region with the largest
+//     AUM change, grey for the rest.
+//     Use: bar chart > Bars > Color > fx > Format style: Field value
+Driver Highlight Color =
+VAR _this = [AUM Change]
+VAR _maxTier =
+    MAXX ( ALLSELECTED ( dim_client[client_tier] ), [AUM Change] )
+VAR _maxRegion =
+    MAXX ( ALLSELECTED ( dim_advisor[region] ), [AUM Change] )    
+VAR _max =
+    IF ( ISINSCOPE ( dim_client[client_tier] ), _maxTier, _maxRegion )
+RETURN
+    IF ( _this = _max, "#1F5FA8", "#B0B7C3" )   // accent blue vs neutral grey
+
+
+// ---------------------------------------------------------------------
+// 5. PAGE 2 DYNAMIC SUBTITLE (drill-through page)
+// ---------------------------------------------------------------------
+Page2 Subtitle =
+"Segment detail: "
+    & SELECTEDVALUE ( dim_client[client_tier], "All tiers" )     
+    & " clients, "
+    & [Selected Year]
+    & IF (
+        HASONEVALUE ( dim_advisor[region] ),
+        " (" & VALUES ( dim_advisor[region] ) & ")",
+        ""
+    )
+
+
+// ---------------------------------------------------------------------
+// 6. DYNAMIC ALT TEXT (Format visual > General > Alt text > fx >
+//    Field value > pick the measure). One per visual.
+// ---------------------------------------------------------------------
+Alt KPI Ending AUM =
+"Card: Ending AUM for " & [Selected Year] & " is "
+    & FORMAT ( [Ending AUM] / 1e6, "$#,0.0" ) & " million, "
+    & FORMAT ( [AUM YoY %], "+0.0%;-0.0%" ) & " versus the prior year."
+
+Alt KPI Net Flows =
+"Card: Net Flows for " & [Selected Year] & " are "
+    & FORMAT ( [Net Flows] / 1e6, "$#,0.0;-$#,0.0" ) & " million."
+
+Alt KPI Market Change =
+"Card: Market Change for " & [Selected Year] & " is "
+    & FORMAT ( [Market Change] / 1e6, "$#,0.0;-$#,0.0" )
+    & " million. This is AUM change not explained by net flows, including market performance, fees and other cash effects."
+
+Alt KPI Organic Growth =
+"Card: Organic Growth Rate for " & [Selected Year] & " is "
+    & FORMAT ( [Organic Growth Rate], "0.0%" ) & "."
+
+Alt Waterfall =
+"Waterfall chart of " & [Selected Year] & " AUM change of "
+    & FORMAT ( [AUM Change] / 1e6, "$#,0.0;-$#,0.0" ) & " million: net flows "
+    & FORMAT ( [Net Flows] / 1e6, "$#,0.0;-$#,0.0" ) & " million and market change "
+    & FORMAT ( [Market Change] / 1e6, "$#,0.0;-$#,0.0" ) & " million."
+
+// Lists every tier with its two parts, largest change first.
+Alt Tier Bars =
+"Stacked bar chart of " & [Selected Year] & " AUM change by client tier. "
+    & CONCATENATEX (
+        VALUES ( dim_client[client_tier] ),                       
+        dim_client[client_tier] & ": net flows "
+            & FORMAT ( [Net Flows] / 1e6, "$#,0.0;-$#,0.0" ) & "M, market "
+            & FORMAT ( [Market Change] / 1e6, "$#,0.0;-$#,0.0" ) & "M",
+        "; ",
+        [AUM Change], DESC
+    ) & "."
+
+Alt Region Bars =
+"Stacked bar chart of " & [Selected Year] & " AUM change by region. "
+    & CONCATENATEX (
+        VALUES ( dim_advisor[region] ),                           
+        dim_advisor[region] & ": net flows "
+            & FORMAT ( [Net Flows] / 1e6, "$#,0.0;-$#,0.0" ) & "M, market "
+            & FORMAT ( [Market Change] / 1e6, "$#,0.0;-$#,0.0" ) & "M",
+        "; ",
+        [AUM Change], DESC
+    ) & "."
+
+Alt Segment Trend =
+"Line chart of Ending AUM by year for "
+    & SELECTEDVALUE ( dim_client[client_tier], "all tiers" )
+    & " clients. Selected year " & [Selected Year] & " ending AUM: "
+    & FORMAT ( [Ending AUM] / 1e6, "$#,0.0" ) & " million."
+
+Alt Top10 Table =
+"Table of the top 10 " & SELECTEDVALUE ( dim_client[client_tier], "" )
+    & " clients by Ending AUM in " & [Selected Year]
+    & ". Top 10 clients hold " & FORMAT ( [Top 10 Client Share], "0%" )
+    & " of the segment's AUM."
+
+
+// ---------------------------------------------------------------------
+// 7. CLIENT NAME column for the Page 2 Top 10 table
+//    Table view > select dim_client > New column
+// ---------------------------------------------------------------------
+// Client Name = dim_client[first_name] & " " & dim_client[last_name]
+
+
+// ---------------------------------------------------------------------
+// 8. EXPORT QUERY for Part D
+//    You don't need to type this: scripts/01_reconcile_kpis.py writes
+//    dashboard/powerbi_values_export.dax with every row to reconcile.
+//    Paste that file into DAX query view, Run, Copy > Entire table, and
+//    save it as reports/powerbi_values.csv (columns measure, slice, value),
+//    exactly as in HW6.
+// ---------------------------------------------------------------------
