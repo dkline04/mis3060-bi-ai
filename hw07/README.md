@@ -10,7 +10,7 @@ hw07/
 ├── design_plan.md            audience, wireframes, visual choices, interactions, prototypes, formatting measure
 ├── executive_summary.md      150–200 word summary + audit table
 ├── design/                   wireframe_page1.png, wireframe_page2.png
-│   └── prototypes/           Claude's visual options (option1.png ...)
+│   └── prototypes/           Claude's visual options (option1.png, option2.png, option3.png)
 ├── scripts/
 │   ├── 00_make_extract.py    builds data/growth_extract.csv
 │   └── 01_reconcile_kpis.py  reconciles Power BI vs pandas for 2024
@@ -18,7 +18,7 @@ hw07/
 │   ├── growth_extract.csv    75 rows: year × client tier × region
 │   └── README.md             balance vs flow labels
 ├── dashboard/
-│   ├── hw07v2.pbix           the finished report (built in Apporto)
+│   ├── hw07.pbix             the finished report
 │   ├── hw07_measures.dax     all DAX added for HW7
 │   ├── page1.png
 │   └── page2.png             (shown after a drill-through)
@@ -62,7 +62,7 @@ Tolerance (same as HW6): 0.01 for currency, 0.0001 for ratios plus a 1e-6 relati
 
 ## Reconciliation result (2024)
 
-**43 rows compared, 43 match, 0 do not.** (Run on 2026-11-29 after the review fixes, Power BI values exported from hw07v2.pbix.) See `reports/kpi_reconciliation.csv`. Page 2 tier reconciled: UHNW (change `PAGE2_TIER` in the script to pick another).
+**43 rows compared, 43 match, 0 do not.** (Run on 2026-11-29 after the review fixes, Power BI values exported from hw07.pbix.) See `reports/kpi_reconciliation.csv`. Page 2 tier reconciled: UHNW (change `PAGE2_TIER` in the script to pick another).
 
 ## Extract check
 
@@ -91,7 +91,7 @@ Tolerance (same as HW6): 0.01 for currency, 0.0001 for ratios plus a 1e-6 relati
 
 ## Notes
 
-- The finished report is `dashboard/hw07v2.pbix` (21.9 MB, under GitHub's 100 MB limit). `dashboard/hw07.pbix` is the earlier version from before the pages were built.
+- The finished report is `dashboard/hw07.pbix` (21.9 MB, under GitHub's 100 MB limit).
 - KPI numbers are shown in one-row table visuals instead of separate Card visuals. Same measures, same values.
 - The Top 10 table shows `first_name` and `last_name` as two columns instead of a combined Client Name column.
 - The Segment Detail trend line uses the date hierarchy, so it shows the month-by-month trend within the selected year.

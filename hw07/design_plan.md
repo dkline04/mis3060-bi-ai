@@ -1,6 +1,6 @@
 # HW7 Design Plan: Where Did 2024 Growth Come From?
 
-> **DRAFT.** Items marked `[FILL IN]` need your own work or results. Table and column names match your model. The numbers below come from `scripts/00_make_extract.py` and `01_reconcile_kpis.py` run on your hw05 data; the firm and tier figures also equal your HW6 Power BI values. They become "verified" once your HW7 Power BI export matches.
+> Numbers below come from `scripts/00_make_extract.py` and `01_reconcile_kpis.py` on the hw05 data, and are verified: all 43 Power BI values for 2024 match (see `reports/kpi_reconciliation.csv`).
 
 ---
 
@@ -39,65 +39,35 @@ Every region grew 19–21%, so the region differences come from size, not speed.
 
 ## 2. Wireframes
 
-Save a photo of a hand sketch (or a PowerPoint image) as `design/wireframe_page1.png` and `design/wireframe_page2.png`. The text layouts below are what to sketch.
+`design/wireframe_page1.png` and `design/wireframe_page2.png` label every visual, its fields and measures, and the question it answers.
 
 ### Page 1: Growth Drivers
 
-```
-+----------------------------------------------------------------------------+
-| [A] Dynamic insight title: "2024 AUM grew $X; Y% came from net new money"  |
-| [B] Caveat subtitle (Market Change = everything not explained by flows)    |
-+-----------------+-----------------+-----------------+----------------------+
-| [C] Ending AUM  | [D] Net Flows   | [E] Market      | [F] Organic Growth   |
-|  vs LY (YoY %)  |                 |     Change      |     Rate             |
-+-----------------+-----------------+-----------------+----------------------+
-| [G] Waterfall: 2024 AUM bridge      | [H] Stacked bar: Net Flows vs Market |
-|  Start AUM -> Net Flows -> Market   |     Change by CLIENT TIER            |
-|  Change -> End AUM                  |     (right-click a tier to drill)    |
-|                                     +--------------------------------------+
-|                                     | [I] Stacked bar: Net Flows vs Market |
-|                                     |     Change by REGION                 |
-+-------------------------------------+--------------------------------------+
-| [J] Slicer: Year (2024 saved)  |  [K] Slicer: Region (or Client Tier)      |
-+----------------------------------------------------------------------------+
-```
+![Page 1 wireframe](design/wireframe_page1.png)
 
 | ID | Visual | Fields / measures | Question it answers |
 |---|---|---|---|
-| A | Text box / card with dynamic title | `[Page1 Insight Title]` | What is the one-line answer? |
 | B | Text box | Static caveat text | What does Market Change include? |
-| C | KPI card (new card visual) | `[Ending AUM]`, reference label `[AUM YoY %]` | How big is the business now and how fast did it grow? |
-| D | Card | `[Net Flows]` | How much new money came in (net)? |
-| E | Card | `[Market Change]` | How much growth came from everything else (mostly markets)? |
-| F | Card | `[Organic Growth Rate]` | How fast are we growing from new money alone? |
-| G | Waterfall | Category `Growth Bridge[Step]`, Y `[Bridge Value]` | How does last year's AUM become this year's? |
-| H | Stacked bar (horizontal) | Y `dim_client[client_tier]`, X `[Net Flows]` + `[Market Change]` | Which tiers drove growth, and how? |
-| I | Stacked bar (horizontal) | Y `dim_advisor[region]`, X `[Net Flows]` + `[Market Change]` | Which regions drove growth, and how? |
-| J | Slicer (dropdown) | `dim_date[year]` | Which year? |
-| K | Slicer (tile/buttons) | `dim_advisor[region]` | Focus on one region |
+| J | Slicer (dropdown) | `dim_date[year]`, saved = 2024 | Which year? |
+| K | Slicer (dropdown) | `dim_advisor[region]`, All | Focus on one region |
+| C–F | KPI row (one-row table) | `[Ending AUM]`, `[Net Flows]`, `[Market Change]`, `[Organic Growth Rate]`, `[AUM YoY %]` | How big is the business, and how much growth was new money vs markets? |
+| G | Clustered column chart | Y `[Net Flows]`, `[Market Change]`; title = `[Page1 Insight Title]` (fx) | Did 2024 growth come from markets or new money? |
+| H | Stacked bar (horizontal) | Y `dim_client[client_tier]`, X `[Net Flows]` + `[Market Change]`, sorted by Market Change desc | Which tiers drove growth, and how? |
+| I | Stacked bar (horizontal) | Y `dim_advisor[region]`, X `[Net Flows]` + `[Market Change]`, sorted by Market Change desc | Which regions drove growth, and how? |
 
 ### Page 2: Segment Detail (drill-through)
 
-```
-+----------------------------------------------------------------------------+
-| [<- Back]  [L] Dynamic subtitle: "Segment detail: Tier X, 2024"            |
-+-----------+-----------+-----------+-----------+----------------------------+
-| [M] End   | [N] End   | [O] Avg   | [P] Fee   | [Q] AUM-Weighted Alpha     |
-|  AUM      |  Clients  |  AUM/Clnt |  Yield bps|     + Alpha Signal         |
-+-----------+-----------+-----------+-----------+----------------------------+
-| [R] Line chart: Ending AUM by year (or month) for this segment             |
-+----------------------------------------------------------------------------+
-| [S] Table: Top 10 clients by Ending AUM (data bars on Ending AUM)           |
-+----------------------------------------------------------------------------+
-```
+![Page 2 wireframe](design/wireframe_page2.png)
 
 | ID | Visual | Fields / measures | Question it answers |
 |---|---|---|---|
-| L | Text box / card | `[Page2 Subtitle]` | Which segment and year am I looking at? |
-| M–Q | Cards | `[Ending AUM]`, `[Ending Clients]`, `[Avg AUM per Client]`, `[Fee Yield (bps)]`, `[AUM-Weighted Alpha]` + `[Alpha Signal]` | How big, how many clients, how profitable, how well invested? |
-| R | Line chart | X `dim_date[year]` (or month), Y `[Ending AUM]` | Is this segment's AUM trending up? |
-| S | Table | `dim_client[Client Name]` (new column, see the DAX file), `[Ending AUM]`, `[Net Flows]`; Top N = 10 by `[Ending AUM]` | Who are the biggest clients in this segment? |
+| L | KPI table title | `[Page2 Subtitle]` (fx) | Which segment and year am I looking at? |
+| M–Q | KPI row (one-row table) | `[Ending AUM]`, `[Ending Clients]`, `[Avg AUM per Client]`, `[Fee Yield (bps)]`, `[AUM-Weighted Alpha]`, `[Alpha Signal]` | How big, how many clients, how profitable, how well invested? |
+| R | Line chart | X `dim_date` date hierarchy (monthly), Y `[Ending AUM]` | Is this segment's AUM trending up during the year? |
+| S | Table | `dim_client[first_name]`, `dim_client[last_name]`, `[Ending AUM]` (data bars), `[Net Flows]`; Top N = 10 by `[Ending AUM]` | Who are the biggest clients in this segment? |
 | — | Drill-through field | `dim_client[client_tier]`, Keep all filters = On | — |
+
+**Changes from the first plan:** the KPIs are one-row tables instead of separate Card visuals (same measures and values). The waterfall became a clustered column chart (see section 5). The Top 10 table shows first and last name in two columns instead of a combined Client Name column.
 
 ---
 
@@ -105,58 +75,80 @@ Save a photo of a hand sketch (or a PowerPoint image) as `design/wireframe_page1
 
 | Visual | Data types | # measures | Analysis type | Why this visual |
 |---|---|---|---|---|
-| KPI cards | Single numbers | 1 each (+1 comparison) | Status / single value | Fastest way to read a headline number; YoY comparison gives context. |
-| Waterfall (G) | 1 categorical step + 1 measure | 1 (split into 2 parts) | Composition of a change | Designed for "how did we get from A to B"; shows flows and market as separate pieces of one change. |
-| Stacked bar by tier (H) | Categorical (tier) | 2 | Comparison + composition | Compare tiers side by side and see each tier's split. Horizontal bars keep labels readable; sorted largest to smallest; bars start at zero. |
+| KPI row (C–F, M–Q) | Single numbers | 1 per column | Status / single value | The fastest way to read headline numbers. Page 1 shows short units ($12.73bn, 77.5M) so a director can read them at a glance. |
+| Column chart (G) | 2 measures, no category | 2 | Comparison of parts of one change | Two bars side by side make the 77.5M vs 2.01bn contrast obvious. Starts at zero, so the tiny Net Flows bar is honest: that *is* the message. |
+| Stacked bar by tier (H) | Categorical (tier) | 2 | Comparison + composition | Compare tiers and see each tier's split. Horizontal bars keep labels readable; sorted largest to smallest; bars start at zero. |
 | Stacked bar by region (I) | Categorical (region) | 2 | Comparison + composition | Same design as H so the reader learns it once. |
-| Line chart (R) | Time (year) | 1 | Trend over time | Lines are the standard for change over time. Ending AUM is a balance, so it is shown per year, never summed across years. |
-| Table with data bars (S) | Categorical (client) | 2–3 | Ranking / lookup | Readers need exact names and values; data bars add quick visual ranking. |
+| Line chart (R) | Time (month) | 1 | Trend over time | Lines are the standard for change over time. Ending AUM is a balance, so each point is that month's snapshot, never a sum across months. |
+| Table with data bars (S) | Categorical (client) | 2 | Ranking / lookup | Readers need exact names and values; data bars add a quick visual ranking. |
 
-**Principles applied:** one accent color (Net Flows in the accent, Market Change in neutral grey); bars sorted descending; axes from zero; insight titles rather than labels; color-blind-safe palette (blue/grey, not red/green); data labels in $M.
+**Principles applied:** one accent color (Net Flows in blue `#1F5FA8`, Market Change in grey `#B0B7C3`); bars sorted descending; axes from zero; insight titles instead of plain labels; color-blind-safe palette (blue/grey, not red/green); gridlines off.
 
 ---
 
 ## 4. Interaction plan
 
-- **Slicers:** `dim_date[year]` (dropdown, saved with 2024 selected) and `dim_advisor[region]`.
-- **Edited interactions:** `[FILL IN after building]`. Suggested: the waterfall (G) should *not* filter the tier/region bars when clicked (set to "None"), because clicking a waterfall step has no meaningful filter. Tier and region bars cross-highlight each other (default).
-- **Drill-through path:** Page 1 tier bar (H) → right-click a tier → Drill through → Segment Detail. Keep all filters = On, so year and region carry over. Optional: also add `dim_advisor[region]` as a drill-through field.
-- **Tooltip:** `[Optional]` the tier bars show a tooltip with `[Ending AUM]`, `[AUM YoY %]` and `[Organic Growth Rate]`.
+- **Slicers:** `dim_date[year]` (dropdown, saved with 2024 selected) and `dim_advisor[region]` (dropdown, All).
+- **Edited interactions:** the growth split column chart (G) is set to **None** on both bar charts (H and I). G has no category to filter by, so clicking it should not change the bars. The tier and region bars keep the default cross-highlighting.
+- **Drill-through path:** Page 1 tier bar (H) → right-click a tier → Drill through → Segment Detail. Keep all filters = On, so the year and region carry over. The back button returns to Page 1. Tested on UHNW: the subtitle reads "Segment detail: UHNW clients, 2024" with 244 clients.
+- **Tooltip:** default tooltips (no custom tooltip page).
 
 ---
 
 ## 5. Prototype with Claude
 
-- **Extract:** `scripts/00_make_extract.py` builds `data/growth_extract.csv` (75 rows: year × tier × region). Column meanings in `data/README.md`.
-- **Prompt to use in Claude Desktop** (attach `growth_extract.csv` and `data/README.md`):
+- **Extract:** `scripts/00_make_extract.py` builds `data/growth_extract.csv` (75 rows: year × tier × region). Column meanings are in `data/README.md`.
+- **Prompt given to Claude** (with `growth_extract.csv` and `data/README.md`):
 
   > "This is Wildcat Capital's AUM growth extract. ending_aum and ending_aum_ly are balances (point-in-time; never add them across years). net_flows and market_change are flows for the year. Propose at least three different visuals, each available in Power BI Desktop, that show how 2024 AUM growth splits into net flows vs. market change, overall and by client tier and region. Render each as an image."
 
-- **Options Claude proposed:** `[FILL IN; save images as design/prototypes/option1.png, option2.png, option3.png]`
+- **Options Claude proposed** (images in `design/prototypes/`):
 
 | Option | Visual | Week 11 assessment (data type, # measures, analysis type) | Verdict |
 |---|---|---|---|
-| 1 | `[FILL IN, e.g. waterfall]` | `[FILL IN]` | `[Build / Not build]` |
-| 2 | `[FILL IN, e.g. stacked bar by tier]` | `[FILL IN]` | |
-| 3 | `[FILL IN, e.g. 100% stacked / donut]` | `[FILL IN]` | |
+| 1 ([option1.png](design/prototypes/option1.png)) | Waterfall: 2023 AUM → Net Flows → Market Change → 2024 AUM | 1 measure split into steps; composition of a change. Clear story, but in Power BI it needs an extra "bridge step" table that is not in the model, and the $77.5M step is almost invisible next to $10.6B bars. | Not build |
+| 2 ([option2.png](design/prototypes/option2.png)) | Stacked bar by client tier | Categorical + 2 measures; comparison + composition. Shows both size and split; works the same way for region. | **Build** (tier and region) |
+| 3 ([option3.png](design/prototypes/option3.png)) | 100% stacked bar: share of growth from new money, by tier and region | Categorical + 2 measures as shares; composition only. Makes Retail's 51.6% new-money share stand out, but hides how big each segment's growth is. | Not build (good insight, kept in the summary text) |
 
-- **What I will build and why:** `[FILL IN]`
-- **What Claude got wrong:** `[FILL IN. Check especially: did it add ending_aum across years, or use a pie/donut for a split that includes a negative number?]`
+- **What I built and why:** Option 2 for tiers and regions, because the director needs both "how much" and "from where" in one view, plus a simple two-bar column chart (Net Flows vs Market Change) for the firm-level split instead of the waterfall. It needs no extra table and makes the 4% / 96% contrast obvious.
+- **What Claude got wrong:** the waterfall (Option 1) assumed a `Growth Bridge[Step]` table that does not exist in the model; Power BI's waterfall cannot use two separate measures as steps without one. Claude did *not* add `ending_aum` across years: each balance in the prototypes is a single year's December snapshot.
+
+![Option 1](design/prototypes/option1.png)
+![Option 2](design/prototypes/option2.png)
+![Option 3](design/prototypes/option3.png)
 
 ---
 
-## 6. Claude-assisted formatting measure (add after building Page 1)
+## 6. Claude-assisted formatting measure
 
-**Measure chosen:** `[e.g. Page1 Insight Title, or Driver Bar Color]`
+**Measure chosen:** `Page1 Insight Title` (dynamic title on the growth split column chart, set with Title > fx > Field value).
 
 **Claude's draft:**
 ```DAX
-[PASTE Claude's original draft here]
+Page1 Insight Title =
+VAR _chg   = [AUM Change]
+VAR _share = [Flows Share of Growth]
+VAR _yr    = [Selected Year]
+RETURN
+    IF (
+        ISBLANK ( _chg ),
+        "Select a year to see where growth came from",
+        _yr & " AUM " & IF ( _chg >= 0, "grew ", "fell " )
+            & FORMAT ( ABS ( _chg ) / 1e6, "$#,0.0" ) & "M: "
+            & FORMAT ( _share, "0%" ) & " from net new money, "
+            & FORMAT ( 1 - _share, "0%" ) & " from markets"
+    )
 ```
 
 **My final DAX:**
 ```DAX
-[PASTE your final version here]
+Page1 Insight Title =
+VAR _chg = [AUM Change]
+VAR _share = [Flows Share of Growth]
+RETURN IF ( ISBLANK ( _chg ), "Select a year to see where growth came from",
+    [Selected Year] & " AUM " & IF ( _chg >= 0, "grew ", "fell " )
+    & FORMAT ( ABS ( _chg ) / 1e9, "$#,0.00" ) & "B: " & FORMAT ( _share, "0%" )
+    & " came from new money, " & FORMAT ( 1 - _share, "0%" ) & " from markets" )
 ```
 
-**What I changed and why:** `[FILL IN, e.g. "Claude used SUM on a balance column; I replaced it with the [Ending AUM] measure so it respects the December snapshot."]`
+**What I changed and why:** Claude's draft showed the change in millions ("2024 AUM grew $2,084.6M: 4% from net new money, 96% from markets"). A four-digit millions figure is hard to read in a title, so I switched to billions with two decimals: "2024 AUM grew $2.08B: 4% came from new money, 96% from markets". It still falls back to a prompt when no single year is selected.
