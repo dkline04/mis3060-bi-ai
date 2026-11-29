@@ -31,7 +31,7 @@
 
 Every region grew 19–21%, so the region differences come from size, not speed. The real contrast is by tier (Retail's new-money share).
 
-**What sits inside Market Change** (a rough check from `fact_transactions`, not a reconciled number): 2024 dividends were about $785M and advisory fees about $62M. So Market Change is investment gains plus dividends minus fees, not pure market performance. No client left during 2024, so departures don't distort the 2024 split.
+**What sits inside Market Change** (a rough check from `fact_transactions`, not a reconciled number): 2024 dividends were about $785M and advisory fees about $62M. So Market Change is investment gains plus dividends minus fees, not pure market performance. No client left during 2024, so departures don't distort the 2024 split. I checked this in `hw05/fact_portfolio_snapshot.csv`: the December 2023 and December 2024 snapshots hold the same 2,325 client IDs, with none dropped and none added.
 
 **Design consequence:** Net Flows is tiny next to Market Change (about 1 to 26 at firm level), so on a plain stacked bar the Net Flows segment will be almost invisible. That is itself the message, but the reader also needs to see the small piece. Plan: label both segments with data labels, and add the "share from new money" % in the tooltip (or as a second small bar chart of Organic Growth Rate by tier).
 

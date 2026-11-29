@@ -92,7 +92,8 @@ Tolerance (same as HW6): 0.01 for currency, 0.0001 for ratios plus a 1e-6 relati
 ## Notes
 
 - The finished report is `dashboard/hw07.pbix` (21.9 MB, under GitHub's 100 MB limit).
-- KPI numbers are shown in one-row table visuals instead of separate Card visuals. Same measures, same values.
+- KPI numbers are shown in one-row table visuals instead of separate Card visuals. Same measures, same values. I tried Card (new) again in the second review, with AUM YoY % as the reference label, but in Apporto it rendered blank and froze Power BI, so the tables stay.
+- Money values on page 1 all use $ format (Ending AUM, Net Flows, Market Change, and the bar labels). The bar charts show dark total labels at the end of each bar. The Net Flows column in the page 2 table shows 2 decimals.
 - The Top 10 table shows `first_name` and `last_name` as two columns instead of a combined Client Name column.
 - The Segment Detail trend line uses the date hierarchy, so it shows the month-by-month trend within the selected year. Its title is a measure (`Trend Insight Title`), for example "UHNW AUM climbed from $8.1bn to $9.6bn over 2024".
 - AUM-Weighted Alpha is formatted as a percent (UHNW 2024 shows 1.41%).
