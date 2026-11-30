@@ -1,0 +1,4 @@
+.venv/
+__pycache__/
+# The repo-wide .gitignore skips *.csv; ICE13 must commit its data, so allow CSVs here.
+!*.csv
