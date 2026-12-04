@@ -1,6 +1,6 @@
 # HW8: Wildcat Capital Insights (Streamlit)
 
-**Live app:** TODO: paste your Streamlit Community Cloud URL here (public; tested in an incognito window)
+**Live app:** https://dkline04-mis3060-bi-ai-hw08streamlit-app-apjk8z.streamlit.app/
 
 MIS3060 Business Intelligence with AI · Extends Assignment 7 (Power BI) and ICE 13.
 The managing director's request: *"Give us one app where we can see how the firm, each advisor and each client is doing, and trust the numbers."*
