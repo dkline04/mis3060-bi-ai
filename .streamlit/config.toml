@@ -1,0 +1,13 @@
+# Wildcat Capital Insights theme (one blue accent, as in my Power BI report).
+# Community Cloud only reads this file from the REPO ROOT, so a copy also lives
+# at mis3060-bi-ai/.streamlit/config.toml.
+[theme]
+base = "light"
+primaryColor = "#118DFF"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F8"
+textColor = "#262730"
+font = "sans serif"
+
+[server]
+headless = true

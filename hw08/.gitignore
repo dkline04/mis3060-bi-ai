@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# The repo-wide .gitignore skips *.csv; the app must ship its data, so allow CSVs here.
+!*.csv
