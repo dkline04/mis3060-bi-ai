@@ -51,6 +51,13 @@ st.markdown(
 - **Region** is the region of the client's advisor on each snapshot, as in the Power BI model.
 - **Monthly data.** AUM is a month-start snapshot (the "December" balance is the Dec 1 snapshot),
   and the Client Explorer shows balances at the last month of the selected year.
+- **Flow dates and balance dates don't line up.** The AUM change runs from Dec 1 of last year to
+  Dec 1 of this year, but Net Flows add up deposits and withdrawals from Jan 1 to Dec 31. So
+  flows after Dec 1 (1,149 transactions, about \\$4.6M, in 2024) are counted in Net Flows but not yet
+  in the ending balance, and Market Change absorbs the difference. This matches the Power BI model.
+- **Flows after a client left.** 516 deposits and withdrawals are dated after the client's last
+  snapshot (`is_post_departure_txn = 1`). They add about \\$1.56M to 2023 net flows but never appear
+  in AUM. They are kept so the numbers match Assignments 6 and 7.
 """
 )
 
@@ -63,15 +70,15 @@ st.info("**AI-assisted and audited.** Drafted with Claude from my verified 2024 
         "2024 for the whole firm, whatever the sidebar filters say.", icon="🤖")
 st.markdown(
     """
-Wildcat Capital ended 2024 with **\\$12.73B** in assets under management, up **19.6%** from
+In 2024, Wildcat Capital grew to **\\$12.73B** in assets under management, up **19.6%** from
 \\$10.64B a year earlier. Almost all of that \\$2.08B increase came from the markets, not from new
-money: Market Change added **\\$2.01B**, while clients brought in only **\\$77.5M** of net new money,
+money: Market Change added **\\$2.01B**, while clients brought in only **\\$77.5M** of new client money,
 an organic growth rate of **0.73%**. UHNW clients drove most of the growth, but Retail is the one
 tier where new money matters: its **\\$44.2M** of net flows was more than half of its \\$85.7M
 increase. The Northeast and Mid-Atlantic added the most dollars, yet every region grew between
 **19% and 21%**. The firm earned **\\$48.7M** in fees at an effective rate of **45.5 bps**, and
-portfolios beat their benchmarks by **1.45%** on an AUM-weighted basis. One caution: Market Change
-also includes dividends and fees, so it overstates pure investment performance.
+portfolios beat their benchmarks by **1.45%** on an AUM-weighted basis. Keep in mind that Market Change
+also includes dividends, fees and timing differences, so it is not pure investment performance.
 """
 )
 

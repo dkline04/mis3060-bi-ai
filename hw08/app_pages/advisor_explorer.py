@@ -4,6 +4,8 @@ Question: How is each advisor doing, which advisors price away from the firm,
 and who are one advisor's biggest clients?
 """
 
+import math
+
 import streamlit as st
 
 from wildcat import charts, metrics as m
@@ -28,7 +30,7 @@ leader = card.iloc[0]
 flagged = card[card["flag"] != "In line"]
 st.subheader(
     f"{leader['advisor']} manages the most AUM ({m.money(leader['ending_aum'])}); "
-    f"{len(flagged)} of {len(card)} advisors price 3+ bps away from the firm's {firm_rate:.1f} bps"
+    f"{len(flagged)} of {len(card)} advisors price 3+ bps away from the firm's {m.bps(firm_rate)}"
 )
 
 table = card.assign(ending_aum_m=card["ending_aum"] / 1e6)
@@ -45,11 +47,11 @@ st.dataframe(
         "fee_rate_bps": st.column_config.NumberColumn("Fee rate", format="%.1f bps",
                                                       help="Fees × 12 × 10,000 ÷ fee basis"),
         "gap_bps": st.column_config.NumberColumn("Gap vs. firm", format="%+.1f bps",
-                                                 help=f"Advisor fee rate − firm fee rate ({firm_rate:.1f} bps)"),
+                                                 help=f"Advisor fee rate − firm fee rate ({m.bps(firm_rate)})"),
         "flag": st.column_config.TextColumn("Flag", help="Below / Above firm when the gap is 3 bps or more"),
     },
 )
-st.caption(f"Sorted by Ending AUM (largest first). Firm fee rate for this selection: {firm_rate:.1f} bps.")
+st.caption(f"Sorted by Ending AUM (largest first). Firm fee rate for this selection: {m.bps(firm_rate)}.")
 
 # ---------------------------------------------------------------------------
 # Drill into one advisor
@@ -67,9 +69,10 @@ split = m.growth_split(adv_all_years, year)
 alpha = m.weighted_alpha(adv)
 k1, k2, k3, k4, k5 = st.columns(5, border=True)
 k1.metric("Ending AUM", m.money(split["ending_aum"]),
-          None if year == ctx["first_year"] else f"{split['aum_yoy']:+.1%} vs {year - 1}")
+          None if math.isnan(split["aum_yoy"]) else f"{split['aum_yoy']:+.1%} vs {year - 1}")
 k2.metric("Clients", f"{m.ending_clients(adv):,}")
-k3.metric("Fee rate", m.bps(row["fee_rate_bps"]), f"{row['gap_bps']:+.1f} bps vs firm",
+k3.metric("Fee rate", m.bps(row["fee_rate_bps"]),
+          None if math.isnan(row["gap_bps"]) else f"{row['gap_bps']:+.1f} bps vs firm",
           delta_color="off")
 k4.metric("Net Flows", m.money(split["net_flows"]))
 k5.metric("Weighted alpha", m.pct(alpha, 2), m.alpha_signal(alpha), delta_color="off",

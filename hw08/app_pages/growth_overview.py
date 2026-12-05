@@ -4,6 +4,8 @@ Question: Where did growth come from, markets or new money, and which client
 tiers and regions drove it?
 """
 
+import math
+
 import streamlit as st
 
 from wildcat import charts, metrics as m
@@ -28,7 +30,7 @@ first_year = year == ctx["first_year"]
 c1, c2, c3, c4 = st.columns(4, border=True)
 c1.metric(
     "Ending AUM", m.money(g["ending_aum"]),
-    None if first_year else f"{g['aum_yoy']:+.1%} vs {year - 1}",
+    None if math.isnan(g["aum_yoy"]) else f"{g['aum_yoy']:+.1%} vs {year - 1}",
     help="AUM in the last month of the year (a balance, never added across months). "
          "The % is AUM YoY %.",
 )
@@ -53,10 +55,14 @@ if first_year:
             "AUM change into net flows and market change. Pick a later year to see the split.")
 else:
     change = g["aum_change"]
-    if change > 0:
+    if change > 0 and g["net_flows"] >= 0 and g["market_change"] >= 0:
         flows_share = g["net_flows"] / change
         title = (f"{year} AUM grew {m.money(change)}: {flows_share:.0%} came from new money, "
                  f"{1 - flows_share:.0%} from markets")
+    elif change > 0:
+        # One part was negative, so "shares" would be below 0% or above 100%: give dollars instead.
+        title = (f"{year} AUM grew {m.money(change)}: new money {m.money(g['net_flows'])}, "
+                 f"markets {m.money(g['market_change'])}")
     else:
         title = (f"{year} AUM fell {m.money(-change)}: markets took "
                  f"{m.money(-g['market_change'])} while new money added {m.money(g['net_flows'])}")
@@ -68,9 +74,13 @@ else:
         by_tier = m.growth_split_by(df, year, "client_tier")
         top = by_tier.iloc[0]
         if top["aum_change"] > 0:
-            most_new = by_tier.loc[by_tier["net_flows"].idxmax(), "client_tier"]
+            if by_tier["net_flows"].max() > 0:
+                most_new = by_tier.loc[by_tier["net_flows"].idxmax(), "client_tier"]
+                flows_note = f"{most_new} brought the most new money"
+            else:
+                flows_note = "no tier brought in net new money"
             st.markdown(f"**{top['client_tier']} clients drove most of the growth "
-                        f"({m.money(top['aum_change'])}); {most_new} brought the most new money**")
+                        f"({m.money(top['aum_change'])}); {flows_note}**")
         else:
             st.markdown(f"**Every tier lost AUM in {year}; {top['client_tier']} lost the least**")
         st.plotly_chart(charts.split_bars(by_tier, "client_tier"), width="stretch")

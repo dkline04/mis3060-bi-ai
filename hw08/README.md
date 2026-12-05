@@ -83,13 +83,25 @@ Screenshots: `screenshots/` (one per page). Side-by-side Power BI vs. Streamlit:
 
 ## Claude Code review findings
 
-TODO: run Claude Code on the whole `hw08/` folder (correctness of balances vs. flows, caching, empty states, deployment readiness) and log at least three findings here.
+Two reviews of the whole `hw08/` folder (balances vs. flows, caching, empty states, deployment readiness), both on 2026-12-05:
+- **Rows 1–5:** Claude, using its code tools in the chat session that built the app. It ran the tests and every page under every year × tier × region combination.
+- **Rows 6–13:** **Claude Code, which I ran myself in VS Code** with the prompt in `claude/ai_use_log.md` (Prompt 4). It ran the 15 tests (all pass) and checked the data for edge cases.
 
-| # | What Claude Code flagged | Fix / won't fix | Reason / what I changed |
+| # | What the review flagged | Fix / won't fix | Reason / what I changed |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 | **Wrong insight title with some filters.** When AUM grew but one part was negative (e.g. Retail, 2023: new money +$51.9M, markets −$8.3M), the Growth Overview title said "119% came from new money, −19% from markets". | **Fix** | The title now uses percent shares only when both parts are positive; otherwise it gives dollars ("new money $51.9M, markets −$8.3M"). |
+| 2 | **Wrong tier title when no tier had inflows.** With UHNW + West in 2023, every tier had negative net flows, but the title still said one tier "brought the most new money". | **Fix** | It now says "no tier brought in net new money" in that case. |
+| 3 | **`headless = true` in `config.toml`** stops `streamlit run` from opening the browser by itself on a laptop. | **Fix** | Removed the `[server]` section from both `config.toml` files. Community Cloud does not need it. |
+| 4 | **Balances vs. flows and caching checked.** Ending AUM, clients and alpha use the last month only; flows and fees are summed; rates are recomputed from sums; data is read once through `@st.cache_data`. The per-page filtering of the 4,500-row table runs on every click and is not cached. | **Won't fix** | Filtering 4,500 rows takes milliseconds. Caching every filter combination would add code without a visible speed-up. |
+| 5 | **KPI card values are cut off ("$12…") in a narrow window**, because the four cards share one row. | **Won't fix** | At normal laptop width the full values show (see `screenshots/`), and the app is meant for a desktop browser. |
+| 6 | **Flow dates don't match balance dates** (Claude Code's top finding). The AUM change runs Dec 1 → Dec 1 (month-start snapshots), but Net Flows add up Jan 1 → Dec 31. In 2024, 1,149 deposits/withdrawals land after the Dec 1 balance, and Market Change absorbs the gap. | **Fix (documented)** | I kept the calculation so the app still matches my Assignment 6 and 7 numbers. I added this to the About page's data limitations. |
+| 7 | **Flows after a client left.** 516 deposits/withdrawals (`is_post_departure_txn = 1`) are dated after the client's last snapshot. They add +$1.56M to 2023 net flows but never show up in AUM. | **Fix (documented)** | Kept, to match Assignment 6. Explained in the About page's data limitations. |
+| 8 | **Client Explorer % label.** "X clients match; Y% beat their benchmark" always leaves suspect returns out of Y%, even when the list includes them. | **Fix** | When the two counts differ, the title now says "Y% of the N with reliable returns beat their benchmark". |
+| 9 | **Possible "nan" in labels.** The YoY delta, the advisor gap and the firm fee rate would show "+nan%" or "nan bps" if a prior-year AUM or fee basis were 0 (it can't happen with today's data). | **Fix** | The delta is hidden when the value is missing, and the firm rate uses `m.bps()`, which shows "n/a". |
+| 10 | **Latest changes not pushed yet.** Cloud runs the last pushed commit. | **Fix** | Committed and pushed all changes, screenshots included. |
+| 11 | **Empty `app.py` at the repo root** (0 bytes, never committed). | **Won't fix (not committed)** | It is not part of `hw08/` and not used by Cloud (the main file is `hw08/streamlit_app.py`). I left it out of my commits. |
+| 12 | **Package versions are minimums only** (I test locally on streamlit 1.68, pandas 3.0.6, plotly 7.1). | **Won't fix** | The assignment asks for minimum versions, and the live app was checked after deployment. Exact pins could fail if Cloud's Python version has no matching build. |
+| 13 | **Caching notes:** `st.cache_data` hands back a copy on each rerun, the whole transactions file is loaded, the filtered tables sit in `st.session_state`, the cache doesn't watch the CSVs, and the page-only filters reset when you change pages. | **Won't fix** | All harmless at this data size (the data is fixed). The page filters resetting is intended; the shared sidebar filters persist. |
 
 ## Known limitations
 
@@ -98,4 +110,5 @@ TODO: run Claude Code on the whole `hw08/` folder (correctness of balances vs. f
 - Streamlit has no right-click drill-through; drills use the sidebar filters and `selectbox` pickers.
 - The Client Explorer list shows balances at the last month of the selected year, so a client who left during the year does not appear (no client left in 2024).
 - The About page summary is static text for 2024 (firm level); it does not change with the filters.
+- Plotly charts have no alt text (my Power BI visuals did); the insight titles and captions describe each chart in words.
 - The app sleeps after a period of inactivity on Community Cloud; the first load after that takes a few seconds.

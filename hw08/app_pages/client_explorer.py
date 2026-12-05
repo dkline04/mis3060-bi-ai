@@ -53,7 +53,12 @@ if lst.empty:
 # Client list + download
 # ---------------------------------------------------------------------------
 beat = m.share_beating_benchmark(lst)
-st.subheader(f"{len(lst):,} clients match; {m.pct(beat, 0)} beat their benchmark in {year}")
+n_reliable = int((lst["is_return_suspect"] == 0).sum())
+if n_reliable == len(lst):
+    st.subheader(f"{len(lst):,} clients match; {m.pct(beat, 0)} beat their benchmark in {year}")
+else:  # suspect returns are shown in the list but never counted in the % (or the alpha)
+    st.subheader(f"{len(lst):,} clients match; {m.pct(beat, 0)} of the {n_reliable:,} with reliable "
+                 f"returns beat their benchmark in {year}")
 k1, k2, k3 = st.columns(3, border=True)
 k1.metric("Clients", f"{len(lst):,}")
 k2.metric("AUM", m.money(lst["aum"].sum()))

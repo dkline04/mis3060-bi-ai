@@ -8,6 +8,3 @@ backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F3F5F8"
 textColor = "#262730"
 font = "sans serif"
-
-[server]
-headless = true
